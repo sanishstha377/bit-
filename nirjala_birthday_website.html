@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday! 🎉</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-1: #0f0c29;
+      --bg-2: #302b63;
+      --bg-3: #24243e;
+      --pink: #ff4e88;
+      --gold: #ffd166;
+      --cyan: #4cc9f0;
+      --glass: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 255, 255, 0.2);
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #fff;
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--bg-3));
+      overflow-x: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    canvas#fx {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Intro Gift Screen */
+    .intro-screen {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 44px 32px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+      animation: floatUp 0.8s ease;
+    }
+
+    .gift-btn {
+      font-size: 76px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: inline-block;
+      animation: bounce 1.8s infinite ease-in-out;
+      filter: drop-shadow(0 0 20px rgba(255, 78, 136, 0.6));
+      transition: transform 0.2s;
+    }
+
+    .gift-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .intro-screen h2 {
+      margin-top: 16px;
+      font-size: 1.6rem;
+      background: linear-gradient(90deg, var(--gold), var(--pink), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .intro-screen p {
+      margin-top: 10px;
+      color: #d7d7f0;
+      font-size: 0.98rem;
+    }
+
+    .primary-btn {
+      margin-top: 24px;
+      padding: 13px 28px;
+      border: none;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(90deg, #ff4e88, #ff8552);
+      box-shadow: 0 8px 25px rgba(255, 78, 136, 0.45);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(255, 78, 136, 0.6);
+    }
+
+    /* Main Birthday Stage */
+    .main-card {
+      display: none;
+      position: relative;
+      z-index: 10;
+      max-width: 560px;
+      width: 100%;
+      text-align: center;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 36px 26px 28px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.5);
+      animation: popIn 0.7s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    .main-card.active {
+      display: block;
+    }
+
+    .top-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(255, 209, 102, 0.16);
+      border: 1px solid rgba(255, 209, 102, 0.4);
+      color: var(--gold);
+      font-size: 0.82rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h1.title {
+      font-size: clamp(1.9rem, 5vw, 2.8rem);
+      line-height: 1.15;
+      background: linear-gradient(90deg, #ffd166, #ff4e88, #4cc9f0, #ffd166);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shine 4s linear infinite;
+    }
+
+    .recipient {
+      margin-top: 6px;
+      font-size: clamp(1.3rem, 4vw, 1.8rem);
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 0 18px rgba(255, 78, 136, 0.65);
+    }
+
+    /* CSS Cake */
+    .cake-area {
+      margin: 34px auto 16px;
+      position: relative;
+      width: 210px;
+      height: 165px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .candles {
+      display: flex;
+      gap: 22px;
+      margin-bottom: -4px;
+      z-index: 3;
+    }
+
+    .candle {
+      width: 12px;
+      height: 42px;
+      border-radius: 4px;
+      background: repeating-linear-gradient(
+        45deg,
+        #fff,
+        #fff 5px,
+        #ff4e88 5px,
+        #ff4e88 10px
+      );
+      position: relative;
+      cursor: pointer;
+    }
+
+    .flame {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 20px;
+      background: radial-gradient(circle at 50% 70%, #fff 10%, #ffd166 50%, #ff6b00 100%);
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      box-shadow: 0 0 16px #ffd166, 0 0 28px #ff6b00;
+      animation: flicker 0.35s infinite alternate;
+      transition: opacity 0.4s, transform 0.4s;
+    }
+
+    .candle.out .flame {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.2);
+      animation: none;
+    }
+
+    .cake-top {
+      width: 150px;
+      height: 46px;
+      background: linear-gradient(180deg, #ff85a1, #ff4e88);
+      border-radius: 14px 14px 4px 4px;
+      position: relative;
+      box-shadow: inset 0 8px 0 #fff0f5;
+      z-index: 2;
+    }
+
+    .cake-bottom {
+      width: 195px;
+      height: 58px;
+      background: linear-gradient(180deg, #ffd166, #f4a261);
+      border-radius: 12px 12px 8px 8px;
+      position: relative;
+      box-shadow: inset 0 8px 0 #fff8e7;
+    }
+
+    .plate {
+      width: 225px;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .cake-hint {
+      font-size: 0.86rem;
+      color: #ffd166;
+      margin-bottom: 18px;
+      min-height: 20px;
+    }
+
+    .message-box {
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 18px;
+      min-height: 92px;
+      font-size: 1.02rem;
+      line-height: 1.6;
+      color: #f3f4ff;
+    }
+
+    .from-line {
+      margin-top: 14px;
+      font-weight: 600;
+      color: var(--cyan);
+      font-size: 1rem;
+    }
+
+    .action-row {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* Modal for Custom Link */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 7, 20, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #1d1a3b;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 22px;
+      padding: 26px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal h3 {
+      margin-bottom: 14px;
+      font-size: 1.25rem;
+      color: var(--gold);
+    }
+
+    .modal label {
+      display: block;
+      text-align: left;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin: 10px 0 5px;
+    }
+
+    .modal input,
+    .modal textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .modal textarea {
+      resize: vertical;
+      min-height: 74px;
+    }
+
+    .generated-box {
+      margin-top: 14px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      font-size: 0.8rem;
+      word-break: break-all;
+      color: var(--cyan);
+      display: none;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes flicker {
+      from { transform: translateX(-50%) scale(1) rotate(-2deg); }
+      to { transform: translateX(-50%) scale(1.08) rotate(3deg); }
+    }
+
+    @keyframes shine {
+      to { background-position: 200% center; }
+    }
+
+    @keyframes floatUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.86); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+
+  <!-- Step 1: Gift Reveal -->
+  <section class="intro-screen" id="introScreen">
+    <button class="gift-btn" id="giftBtn" aria-label="Open birthday gift">🎁</button>
+    <h2>A Special Surprise for Nirjala!</h2>
+    <p id="introSubtext">Someone sent you a birthday wish.</p>
+    <button class="primary-btn" id="openSurpriseBtn">Tap to Open ✨</button>
+  </section>
+
+  <!-- Step 2: Birthday Card -->
+  <main class="main-card" id="mainCard">
+    <div class="top-controls">
+      <button class="pill-btn" id="musicBtn">🔊 Music: ON</button>
+      <button class="pill-btn" id="customizeBtn">🔗 Make Custom Link</button>
+    </div>
+
+    <span class="badge">✨ Celebration Mode ✨</span>
+    <h1 class="title">Happy Birthday!</h1>
+    <div class="recipient" id="recipientDisplay">Dear Friend</div>
+
+    <div class="cake-area">
+      <div class="candles" id="candlesContainer">
+        <div class="candle" title="Click to blow out"><div class="flame"></div></div>
+        <div class="candle" title="Click to blow out"><div class="flame"></div></div>
+        <div class="candle" title="Click to blow out"><div class="flame"></div></div>
+      </div>
+      <div class="cake-top"></div>
+      <div class="cake-bottom"></div>
+      <div class="plate"></div>
+    </div>
+
+    <div class="cake-hint" id="cakeHint">🕯️ Make a wish & tap the candles to blow them out!</div>
+
+    <div class="message-box">
+      <span id="typedMessage"></span>
+    </div>
+
+    <div class="from-line" id="fromDisplay">— With love</div>
+
+    <div class="action-row">
+      <button class="pill-btn" id="blowAllBtn">🌬️ Blow All Candles</button>
+      <button class="pill-btn" id="fireworksBtn">🎆 More Fireworks</button>
+    </div>
+  </main>
+
+  <!-- Custom Link Generator Modal -->
+  <div class="modal-backdrop" id="linkModal">
+    <div class="modal">
+      <h3>🔗 Create Your Birthday Link</h3>
+      <label for="inputTo">Recipient Name</label>
+      <input type="text" id="inputTo" placeholder="e.g. Sarah" />
+
+      <label for="inputFrom">Your Name</label>
+      <input type="text" id="inputFrom" placeholder="e.g. Alex" />
+
+      <label for="inputMsg">Birthday Message</label>
+      <textarea id="inputMsg" placeholder="Write your birthday wish..."></textarea>
+
+      <div class="generated-box" id="generatedUrlBox"></div>
+
+      <div class="action-row" style="margin-top: 16px;">
+        <button class="primary-btn" id="generateCopyBtn" style="margin-top: 0;">Copy & Preview Link</button>
+        <button class="pill-btn" id="closeModalBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. Read URL parameters safely
+    const params = new URLSearchParams(window.location.search);
+    let toName = params.get('to') || 'Nirjala';
+    let fromName = params.get('from') || 'Someone Special';
+    let wishText =
+      params.get('msg') ||
+      'Happy Birthday, Nirjala! 🎂💖 May your special day be filled with happiness, laughter, and beautiful memories. May the year ahead bring you peace, success, good health, and countless reasons to smile. Keep shining and may all your dreams come true. Have a wonderful birthday! 🎉✨';
+
+    const introScreen = document.getElementById('introScreen');
+    const mainCard = document.getElementById('mainCard');
+    const recipientDisplay = document.getElementById('recipientDisplay');
+    const fromDisplay = document.getElementById('fromDisplay');
+    const typedMessage = document.getElementById('typedMessage');
+    const introSubtext = document.getElementById('introSubtext');
+    const cakeHint = document.getElementById('cakeHint');
+
+    function applyDetails() {
+      introSubtext.textContent = `${fromName} sent a birthday surprise for ${toName}!`;
+      recipientDisplay.textContent = `${toName} 🎂`;
+      fromDisplay.textContent = `— From ${fromName} 💖`;
+    }
+    applyDetails();
+
+    // 2. Typewriter effect (safe with textContent)
+    let typeTimer = null;
+    function startTypewriter(text) {
+      clearInterval(typeTimer);
+      typedMessage.textContent = '';
+      let i = 0;
+      typeTimer = setInterval(() => {
+        typedMessage.textContent = text.slice(0, i + 1);
+        i++;
+        if (i >= text.length) clearInterval(typeTimer);
+      }, 28);
+    }
+
+    // 3. Web Audio API - Happy Birthday Melody
+    let audioCtx = null;
+    let musicPlaying = false;
+    let melodyTimer = null;
+    const musicBtn = document.getElementById('musicBtn');
+
+    const notes = [
+      [261.63, 0.3], [261.63, 0.15], [293.66, 0.45], [261.63, 0.45], [349.23, 0.45], [329.63, 0.9],
+      [261.63, 0.3], [261.63, 0.15], [293.66, 0.45], [261.63, 0.45], [392.00, 0.45], [349.23, 0.9],
+      [261.63, 0.3], [261.63, 0.15], [523.25, 0.45], [440.00, 0.45], [349.23, 0.45], [329.63, 0.45], [293.66, 0.8],
+      [466.16, 0.3], [466.16, 0.15], [440.00, 0.45], [349.23, 0.45], [392.00, 0.45], [349.23, 1.0]
+    ];
+
+    function playTone(freq, duration) {
+      if (!audioCtx || !musicPlaying) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.14, audioCtx.currentTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function loopMelody(idx = 0) {
+      if (!musicPlaying) return;
+      const [freq, dur] = notes[idx];
+      playTone(freq, dur);
+      melodyTimer = setTimeout(() => {
+        loopMelody((idx + 1) % notes.length);
+      }, dur * 1000 + 60);
+    }
+
+    function startMusic() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!musicPlaying) {
+        musicPlaying = true;
+        musicBtn.textContent = '🔊 Music: ON';
+        loopMelody(0);
+      }
+    }
+
+    function stopMusic() {
+      musicPlaying = false;
+      clearTimeout(melodyTimer);
+      musicBtn.textContent = '🔇 Music: OFF';
+    }
+
+    musicBtn.addEventListener('click', () => {
+      musicPlaying ? stopMusic() : startMusic();
+    });
+
+    // 4. Confetti & Fireworks Canvas
+    const canvas = document.getElementById('fx');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    const colors = ['#ff4e88', '#ffd166', '#4cc9f0', '#a78bfa', '#52ffb8', '#ffffff'];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function spawnBurst(x, y, count = 65) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2 + Math.random() * 6;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2,
+          size: 4 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          gravity: 0.08 + Math.random() * 0.05
+        });
+      }
+    }
+
+    function animateFX() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter((p) => p.alpha > 0.02);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.alpha -= 0.012;
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animateFX);
+    }
+    animateFX();
+
+    // 5. Open Surprise Flow
+    function openSurprise() {
+      introScreen.style.display = 'none';
+      mainCard.classList.add('active');
+      startMusic();
+      startTypewriter(wishText);
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 110);
+      setTimeout(() => spawnBurst(window.innerWidth * 0.25, window.innerHeight * 0.35, 70), 400);
+      setTimeout(() => spawnBurst(window.innerWidth * 0.75, window.innerHeight * 0.35, 70), 750);
+    }
+
+    document.getElementById('openSurpriseBtn').addEventListener('click', openSurprise);
+    document.getElementById('giftBtn').addEventListener('click', openSurprise);
+    document.getElementById('fireworksBtn').addEventListener('click', () => {
+      spawnBurst(Math.random() * window.innerWidth, Math.random() * window.innerHeight * 0.6, 90);
+    });
+
+    // 6. Interactive Candles
+    const candles = document.querySelectorAll('.candle');
+    function checkAllCandlesOut() {
+      const remaining = document.querySelectorAll('.candle:not(.out)').length;
+      if (remaining === 0) {
+        cakeHint.textContent = '🎉 Yay! Your wish is on its way!';
+        spawnBurst(window.innerWidth / 2, window.innerHeight * 0.4, 120);
+      }
+    }
+
+    candles.forEach((candle) => {
+      candle.addEventListener('click', () => {
+        candle.classList.add('out');
+        checkAllCandlesOut();
+      });
+    });
+
+    document.getElementById('blowAllBtn').addEventListener('click', () => {
+      candles.forEach((c) => c.classList.add('out'));
+      checkAllCandlesOut();
+    });
+
+    // 7. Custom Link Generator Modal
+    const linkModal = document.getElementById('linkModal');
+    const inputTo = document.getElementById('inputTo');
+    const inputFrom = document.getElementById('inputFrom');
+    const inputMsg = document.getElementById('inputMsg');
+    const generatedUrlBox = document.getElementById('generatedUrlBox');
+
+    document.getElementById('customizeBtn').addEventListener('click', () => {
+      inputTo.value = toName;
+      inputFrom.value = fromName;
+      inputMsg.value = wishText;
+      linkModal.classList.add('open');
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      linkModal.classList.remove('open');
+    });
+
+    document.getElementById('generateCopyBtn').addEventListener('click', async () => {
+      toName = inputTo.value.trim() || 'Bestie';
+      fromName = inputFrom.value.trim() || 'Someone Special';
+      wishText = inputMsg.value.trim() || wishText;
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('to', toName);
+      url.searchParams.set('from', fromName);
+      url.searchParams.set('msg', wishText);
+
+      const finalUrl = url.toString();
+      generatedUrlBox.style.display = 'block';
+      generatedUrlBox.textContent = finalUrl;
+
+      applyDetails();
+      startTypewriter(wishText);
+      window.history.replaceState({}, '', finalUrl);
+
+      try {
+        await navigator.clipboard.writeText(finalUrl);
+        document.getElementById('generateCopyBtn').textContent = '✅ Link Copied!';
+        setTimeout(() => {
+          document.getElementById('generateCopyBtn').textContent = 'Copy & Preview Link';
+        }, 2000);
+      } catch {
+        // Fallback if opened locally via file://
+      }
+    });
+  </script>
+</body>
+</html> 
+nirjala birthday wishes on website 
